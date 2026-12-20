@@ -30,6 +30,7 @@ import SockIcon from "@/components/Home/Objects/SockIcon"
 import StampChip from "@/components/Home/Objects/StampChip"
 import StitchRule from "@/components/Home/Objects/StitchRule"
 import CampaignThankYouHero from "@/components/Home/Sections/CampaignThankYouHero"
+import SalesProof from "@/components/Home/Sections/SalesProof"
 import WhoWeHelp from "@/components/Home/Sections/WhoWeHelp"
 
 const featuredProducts: Array<Product & { mainTag: string }> = [
@@ -324,6 +325,8 @@ export default function OneMoreGoodStorefront() {
 
       <main>
         <CampaignThankYouHero />
+
+        <SalesProof />
 
         <section className="max-w-7xl mx-auto px-6 pt-12 md:pt-16 pb-10">
           <div className="grid gap-8 md:grid-cols-12 md:items-start">

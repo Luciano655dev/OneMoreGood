@@ -62,3 +62,64 @@
 .jitter:hover {
   transform: rotate(0.35deg);
 }
+
+/* Hero clothesline: items swing from their clothespin, then settle. */
+.clothesline {
+  scrollbar-width: none;
+}
+.clothesline::-webkit-scrollbar {
+  display: none;
+}
+.hung {
+  transform: rotate(var(--tilt));
+  transform-origin: top center;
+  transition: transform 300ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  animation: hangSettle 1400ms ease-out backwards;
+}
+.hung:hover {
+  transform: rotate(calc(var(--tilt) * -0.6));
+}
+@keyframes hangSettle {
+  0% {
+    transform: rotate(calc(var(--tilt) + 7deg));
+  }
+  30% {
+    transform: rotate(calc(var(--tilt) - 4deg));
+  }
+  60% {
+    transform: rotate(calc(var(--tilt) + 2deg));
+  }
+  100% {
+    transform: rotate(var(--tilt));
+  }
+}
+.hangTag {
+  container-type: inline-size;
+}
+.hangTagValue {
+  font-size: clamp(1.125rem, 18cqw, 2.5rem);
+}
+.sockCuff {
+  height: 34px;
+  border-block: 2px solid #151515;
+  background: linear-gradient(
+    #efe4cf 0 10px,
+    #c7783a 10px 20px,
+    #efe4cf 20px 30px
+  );
+}
+.salesTile {
+  box-shadow: 2px 2px 0 #151515;
+}
+.salesTile:hover {
+  box-shadow: 5px 5px 0 #151515;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hung {
+    animation: none;
+    transition: none;
+  }
+  .hung:hover {
+    transform: rotate(var(--tilt));
+  }
+}

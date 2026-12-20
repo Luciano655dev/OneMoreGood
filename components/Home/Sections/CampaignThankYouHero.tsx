@@ -1,306 +1,207 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
-import {
-  ArrowRight,
-  Check,
-  GraduationCap,
-  HeartHandshake,
-  Maximize2,
-  School,
-  X,
-} from "lucide-react"
+import { useState } from "react"
+import { ArrowRight } from "lucide-react"
 import { useRouter } from "next/navigation"
 
 import { useSiteLocale } from "@/app/hooks/useSiteLocale"
 import colors from "@/components/colors"
 import HandButton from "@/components/Home/Objects/HandButton"
 import ProgressiveImage from "@/components/Home/Objects/ProgressiveImage"
-import RoughBorder from "@/components/Home/Objects/RoughBorder"
-import StampChip from "@/components/Home/Objects/StampChip"
+import SalesPhotoLightbox from "@/components/Home/Objects/SalesPhotoLightbox"
+import {
+  salesPhotoSrc,
+  type SalesPhotoId,
+  type SalesRegion,
+} from "@/data/salesPhotos"
 
-const campaignPhotos = [
-  "/community/photos/Instagram Photo from SnapInsta (1).jpg",
-  "/community/photos/Instagram Downloaded Photo (2).jpg",
-  "/community/photos/Instagram Photo Download (4).jpg",
-] as const
+type LineItem = { units: number; tilt: number } & (
+  | { kind: "photo"; id: SalesPhotoId; aspect: string }
+  | { kind: "tag"; region: SalesRegion }
+)
 
-type OpenPhoto = {
-  src: string
-  alt: string
-}
+const PORTRAIT = { units: 1.1, aspect: "3 / 4" }
+const LANDSCAPE = { units: 1.5, aspect: "4 / 3" }
+
+const lineItems: LineItem[] = [
+  { kind: "photo", id: "us-skeleton-socks", tilt: -2, ...PORTRAIT },
+  { kind: "photo", id: "br-hello-kitty-socks", tilt: 1.5, ...LANDSCAPE },
+  { kind: "tag", region: "us", units: 1.1, tilt: -3 },
+  { kind: "photo", id: "us-duck-socks", tilt: 1, ...PORTRAIT },
+  { kind: "photo", id: "br-pink-socks-smile", tilt: -1.5, ...LANDSCAPE },
+  { kind: "tag", region: "br", units: 1.1, tilt: 3 },
+  { kind: "photo", id: "us-sales-booth", tilt: -1, ...PORTRAIT },
+]
+
+// The rope is a quadratic curve, so each item can be hung exactly where the
+// rope passes over the middle of its column.
+const ROPE_END_Y = 10
+const ROPE_CONTROL_Y = 120
+const ropeY = (x: number) =>
+  ROPE_END_Y + 2 * x * (1 - x) * (ROPE_CONTROL_Y - ROPE_END_Y)
+
+const totalUnits = lineItems.reduce((sum, item) => sum + item.units, 0)
+const hungItems = lineItems.map((item, index) => {
+  const unitsBefore = lineItems
+    .slice(0, index)
+    .reduce((sum, previous) => sum + previous.units, 0)
+  return { ...item, y: ropeY((unitsBefore + item.units / 2) / totalUnits) }
+})
 
 export default function CampaignThankYouHero() {
   const router = useRouter()
   const { t } = useSiteLocale()
   const copy = t.home.campaignThankYou
-  const [openPhoto, setOpenPhoto] = useState<OpenPhoto | null>(null)
-  const openerRef = useRef<HTMLButtonElement | null>(null)
-
-  useEffect(() => {
-    if (!openPhoto) return
-
-    const previousOverflow = document.body.style.overflow
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return
-
-      setOpenPhoto(null)
-      requestAnimationFrame(() => openerRef.current?.focus())
-    }
-
-    document.body.style.overflow = "hidden"
-    window.addEventListener("keydown", onKeyDown)
-
-    return () => {
-      document.body.style.overflow = previousOverflow
-      window.removeEventListener("keydown", onKeyDown)
-    }
-  }, [openPhoto])
-
-  function showPhoto(photo: OpenPhoto, opener: HTMLButtonElement) {
-    openerRef.current = opener
-    setOpenPhoto(photo)
-  }
-
-  function closePhoto() {
-    setOpenPhoto(null)
-    requestAnimationFrame(() => openerRef.current?.focus())
-  }
+  const proof = t.home.salesProof
+  const [openPhoto, setOpenPhoto] = useState<SalesPhotoId | null>(null)
 
   return (
     <section
-      className="relative overflow-hidden"
-      style={{
-        background: colors.sand,
-        borderBottom: `2px solid ${colors.ink}`,
-      }}
+      className="relative"
+      style={{ background: colors.accent, color: colors.paper }}
     >
-      <div
-        className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full opacity-30 blur-3xl"
-        style={{ background: colors.clay }}
-        aria-hidden="true"
-      />
-
-      <div className="relative mx-auto grid max-w-7xl gap-10 px-6 py-14 lg:grid-cols-12 lg:items-center lg:py-20">
-        <div className="lg:col-span-6">
-          <div data-reveal className="reveal flex flex-wrap gap-2">
-            <StampChip icon={Check} text={copy.chips[0]} />
-            <StampChip icon={HeartHandshake} text={copy.chips[1]} tone={colors.paper} />
-            <StampChip icon={School} text={copy.chips[2]} />
-          </div>
-
-          <div
-            data-reveal
-            className="reveal mt-7 text-xs font-black uppercase tracking-[0.22em]"
-            style={{ color: colors.muted }}
+      <div className="mx-auto grid max-w-7xl gap-8 px-6 pt-12 lg:grid-cols-12 lg:items-end lg:pt-14">
+        <h1 className="text-balance text-5xl font-black leading-[1.02] tracking-tight sm:text-6xl lg:col-span-8 lg:text-7xl">
+          {copy.headline}{" "}
+          <span
+            className="mt-3 inline-block -rotate-1 whitespace-nowrap px-3 pb-1"
+            style={{
+              background: colors.sand,
+              color: colors.ink,
+              border: `2px solid ${colors.ink}`,
+              boxShadow: `4px 4px 0 ${colors.ink}`,
+            }}
           >
-            {copy.kicker}
-          </div>
+            {copy.headlineAccent}
+          </span>
+        </h1>
 
-          <h1
-            data-reveal
-            className="reveal mt-4 max-w-3xl text-5xl font-black leading-[0.95] tracking-tight md:text-7xl"
-          >
-            {copy.headline}{" "}
-            <span style={{ color: colors.clay }}>{copy.headlineAccent}</span>
-          </h1>
-
-          <p
-            data-reveal
-            className="reveal mt-6 max-w-2xl text-lg font-semibold leading-relaxed md:text-xl"
-            style={{ color: colors.muted }}
-          >
+        <div className="lg:col-span-4">
+          <p className="max-w-xl text-lg font-medium leading-relaxed">
             {copy.intro}
           </p>
-
-          <div
-            data-reveal
-            className="reveal mt-7 border-l-4 pl-5 text-base leading-relaxed"
-            style={{ borderColor: colors.clay, color: colors.muted }}
-          >
-            <strong style={{ color: colors.ink }}>{copy.impactLead}</strong>{" "}
-            {copy.impactText}
-          </div>
-
-          <div data-reveal className="reveal mt-8 flex flex-wrap gap-3">
+          <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-4">
             <HandButton
-              variant="solid"
+              variant="ghost"
               onClick={() => router.push("/collaborations")}
             >
               {copy.seeImpact} <ArrowRight size={18} />
             </HandButton>
-            <HandButton
-              variant="ghost"
-              onClick={() => {
-                document
-                  .getElementById("who-we-help")
-                  ?.scrollIntoView({ behavior: "smooth" })
-              }}
+            <a
+              href="#who-we-help"
+              className="py-2 font-bold underline decoration-2 underline-offset-4 hover:decoration-4"
             >
-              {copy.meetSemear} <GraduationCap size={18} />
-            </HandButton>
+              {copy.meetSemear}
+            </a>
           </div>
-
-          <div
-            data-reveal
-            className="reveal mt-9 grid grid-cols-3 gap-3 border-t-2 pt-6"
-            style={{ borderColor: colors.ink }}
-          >
-            {copy.stats.map(([value, label]) => (
-              <div key={value}>
-                <div
-                  className="text-2xl font-black leading-none md:text-3xl"
-                  style={{ color: colors.clay }}
-                >
-                  {value}
-                </div>
-                <div className="mt-2 text-xs font-bold md:text-sm" style={{ color: colors.muted }}>
-                  {label}
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <div className="lg:col-span-6">
-          <RoughBorder bg={colors.paper} label={copy.photoLabel} delay={100}>
-            <button
-              type="button"
-              onClick={(event) =>
-                showPhoto(
-                  { src: campaignPhotos[0], alt: copy.photoAlts[0] },
-                  event.currentTarget
-                )
-              }
-              className="group relative block aspect-[5/4] w-full overflow-hidden border-2 border-black focus-visible:outline-4 focus-visible:outline-offset-4"
-              style={{ background: colors.sand }}
-              aria-label={`${copy.openPhoto}: ${copy.photoAlts[0]}`}
-            >
-              <ProgressiveImage
-                src={campaignPhotos[0]}
-                alt={copy.photoAlts[0]}
-                fill
-                priority
-                sizes="(max-width: 1024px) 100vw, 50vw"
-                className="object-cover group-hover:scale-[1.025] group-focus-visible:scale-[1.025]"
-              />
-              <span
-                className="absolute right-3 top-3 inline-flex items-center gap-2 border-2 border-black px-3 py-2 text-xs font-black uppercase tracking-widest opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
-                style={{ background: colors.paper, color: colors.ink }}
-              >
-                <Maximize2 size={14} /> {copy.expandPhoto}
-              </span>
-              <span
-                className="absolute bottom-3 left-3 border-2 border-black px-3 py-2 text-left text-xs font-black uppercase tracking-widest"
-                style={{ background: colors.paper, color: colors.ink }}
-              >
-                {copy.mainPhotoCaption}
-              </span>
-            </button>
-
-            <div className="mt-4 grid grid-cols-2 gap-4">
-              {campaignPhotos.slice(1).map((src, index) => {
-                const photoIndex = index + 1
-
-                return (
-                  <button
-                    key={src}
-                    type="button"
-                    onClick={(event) =>
-                      showPhoto(
-                        { src, alt: copy.photoAlts[photoIndex] },
-                        event.currentTarget
-                      )
-                    }
-                    className="group relative aspect-[4/3] overflow-hidden border-2 border-black focus-visible:outline-4 focus-visible:outline-offset-4"
-                    style={{ background: colors.sand }}
-                    aria-label={`${copy.openPhoto}: ${copy.photoAlts[photoIndex]}`}
-                  >
-                    <ProgressiveImage
-                      src={src}
-                      alt={copy.photoAlts[photoIndex]}
-                      fill
-                      sizes="(max-width: 768px) 50vw, 300px"
-                      className="object-cover group-hover:scale-[1.04] group-focus-visible:scale-[1.04]"
-                    />
-                    <span
-                      className="absolute inset-0 flex items-end justify-end bg-black/10 p-2 opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
-                      aria-hidden="true"
-                    >
-                      <span
-                        className="inline-flex items-center gap-1 border-2 border-black px-2 py-1 text-xs font-black uppercase tracking-widest"
-                        style={{ background: colors.paper, color: colors.ink }}
-                      >
-                        <Maximize2 size={13} /> {copy.expandPhoto}
-                      </span>
-                    </span>
-                  </button>
-                )
-              })}
-            </div>
-          </RoughBorder>
         </div>
       </div>
 
-      {openPhoto ? (
+      <div className="clothesline mt-6 overflow-x-auto overflow-y-hidden lg:mt-8">
         <div
-          className="fixed inset-0 z-[80] flex items-center justify-center bg-black/75 p-4"
-          onMouseDown={(event) => {
-            if (event.target === event.currentTarget) closePhoto()
+          className="relative grid min-w-[1120px] items-start pb-12"
+          style={{
+            gridTemplateColumns: lineItems
+              .map((item) => `minmax(0, ${item.units}fr)`)
+              .join(" "),
           }}
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="campaign-photo-title"
         >
-          <div
-            className="reveal is-in w-full max-w-5xl"
-            style={{
-              background: colors.paper,
-              border: `2px solid ${colors.ink}`,
-              boxShadow: `6px 6px 0 ${colors.ink}`,
-            }}
+          <svg
+            className="pointer-events-none absolute inset-x-0 top-0 h-20 w-full"
+            viewBox="0 0 100 80"
+            preserveAspectRatio="none"
+            fill="none"
+            aria-hidden="true"
           >
+            <path
+              d={`M0 ${ROPE_END_Y} Q50 ${ROPE_CONTROL_Y} 100 ${ROPE_END_Y}`}
+              stroke={colors.sand}
+              strokeWidth={4}
+              vectorEffect="non-scaling-stroke"
+            />
+          </svg>
+
+          {hungItems.map((item, index) => (
             <div
-              className="flex items-center justify-between gap-4 px-4 py-3"
-              style={{
-                background: colors.sand,
-                borderBottom: `2px solid ${colors.ink}`,
-              }}
+              key={item.kind === "photo" ? item.id : `tag-${item.region}`}
+              className="px-2.5"
+              style={{ paddingTop: item.y }}
             >
               <div
-                id="campaign-photo-title"
-                className="text-sm font-black uppercase tracking-widest"
+                className="hung relative"
+                style={
+                  {
+                    "--tilt": `${item.tilt}deg`,
+                    animationDelay: `${index * 70}ms`,
+                  } as React.CSSProperties
+                }
               >
-                {copy.modalTitle}
+                <span
+                  className="absolute -top-3 left-1/2 z-10 h-8 w-3 -translate-x-1/2"
+                  style={{
+                    background: colors.clay,
+                    border: `2px solid ${colors.ink}`,
+                  }}
+                  aria-hidden="true"
+                />
+                {item.kind === "photo" ? (
+                  <button
+                    type="button"
+                    onClick={() => setOpenPhoto(item.id)}
+                    aria-label={`${proof.openPhoto}: ${proof.photoAlts[item.id]}`}
+                    className="block w-full p-2 focus-visible:outline-4 focus-visible:outline-offset-4"
+                    style={{
+                      background: colors.paper,
+                      border: `2px solid ${colors.ink}`,
+                      boxShadow: `4px 4px 0 ${colors.ink}`,
+                    }}
+                  >
+                    <span
+                      className="relative block overflow-hidden"
+                      style={{ aspectRatio: item.aspect }}
+                    >
+                      <ProgressiveImage
+                        src={salesPhotoSrc(item.id)}
+                        alt=""
+                        fill
+                        priority
+                        sizes="(max-width: 1120px) 210px, 20vw"
+                        className="object-cover"
+                      />
+                    </span>
+                  </button>
+                ) : (
+                  <div
+                    className="hangTag px-2 pb-5 pt-9 text-center"
+                    style={{
+                      background: colors.sand,
+                      color: colors.ink,
+                      border: `2px solid ${colors.ink}`,
+                      boxShadow: `4px 4px 0 ${colors.ink}`,
+                    }}
+                  >
+                    <div className="hangTagValue whitespace-nowrap font-black leading-none">
+                      {proof.regions[item.region].tagValue}
+                    </div>
+                    <div className="mt-2 text-sm font-bold leading-snug">
+                      {proof.regions[item.region].tagLabel}
+                    </div>
+                  </div>
+                )}
               </div>
-              <button
-                type="button"
-                onClick={closePhoto}
-                autoFocus
-                className="btnInk p-2 focus-visible:outline-4 focus-visible:outline-offset-2"
-                style={{
-                  border: `2px solid ${colors.ink}`,
-                  background: colors.paper,
-                  color: colors.ink,
-                }}
-                aria-label={copy.closePhoto}
-              >
-                <X size={18} />
-              </button>
             </div>
-
-            <div className="relative aspect-[16/9] w-full bg-black">
-              <ProgressiveImage
-                src={openPhoto.src}
-                alt={openPhoto.alt}
-                fill
-                priority
-                sizes="(min-width: 1024px) 1024px, 100vw"
-                className="object-contain"
-              />
-            </div>
-          </div>
+          ))}
         </div>
+      </div>
+
+      <div className="sockCuff" aria-hidden="true" />
+
+      {openPhoto ? (
+        <SalesPhotoLightbox
+          photoId={openPhoto}
+          onChange={setOpenPhoto}
+          onClose={() => setOpenPhoto(null)}
+        />
       ) : null}
     </section>
   )
