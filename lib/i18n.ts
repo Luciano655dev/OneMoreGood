@@ -40,10 +40,10 @@ export const i18n = {
         regions: {
           us: {
             name: "United States",
-            stat: "60+ pairs",
-            text: "Sold in a single day, raising more than $300.",
-            tagValue: "60+",
-            tagLabel: "pairs sold in one day",
+            stat: "120+ pairs",
+            text: "Sold to students and teachers in the United States.",
+            tagValue: "120+",
+            tagLabel: "pairs sold in the U.S.",
           },
           br: {
             name: "Brazil",
@@ -404,10 +404,10 @@ export const i18n = {
         regions: {
           us: {
             name: "Estados Unidos",
-            stat: "60+ pares",
-            text: "Vendidos em um único dia, arrecadando mais de US$ 300.",
-            tagValue: "60+",
-            tagLabel: "pares vendidos em um dia",
+            stat: "120+ pares",
+            text: "Vendidos para alunos e professores nos Estados Unidos.",
+            tagValue: "120+",
+            tagLabel: "pares vendidos nos EUA",
           },
           br: {
             name: "Brasil",
